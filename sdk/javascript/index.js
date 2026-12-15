@@ -254,7 +254,12 @@ class AgentResource {
     var url = this._c.baseUrl + "/api/agents/" + id + "/upload";
     var form = new FormData();
     form.append("file", file, filename);
-    var res = await fetch(url, { method: "POST", body: form });
+    // Forward client headers, but let fetch set Content-Type (multipart boundary).
+    var headers = {};
+    Object.keys(this._c._headers).forEach(function (k) {
+      if (k.toLowerCase() !== "content-type") headers[k] = this._c._headers[k];
+    }, this);
+    var res = await fetch(url, { method: "POST", headers: headers, body: form });
     if (!res.ok) throw new OpenFangError("Upload failed: " + res.status, res.status);
     return res.json();
   }
